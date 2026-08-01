@@ -1,0 +1,139 @@
+<?xml version="1.0"?>
+<robot name="balancer">
+  <!-- ===== Base Link ===== -->
+  <link name="base_link" />
+
+  <!-- ===== Chassis (matching sezan92 structure but with sensor links added) ===== -->
+  <link name="Chassis">
+    <visual>
+      <origin xyz="-0.0375 -0.0875 -0.0710" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://balancing_bot/resource/robot_assets/meshes/Assem_No_wheelTiny.dae"/>
+      </geometry>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.075 0.175 0.157"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0.05896 0.08935 0.172" rpy="0 0 0"/>
+      <mass value="0.388"/>
+      <inertia ixx=".01687" iyy=".01517" izz=".05897" ixy=".02146" ixz=".04541" iyz=".0102"/>
+    </inertial>
+  </link>
+
+  <joint name="base_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="Chassis"/>
+    <origin xyz="0 0 0.0316"/>
+  </joint>
+
+  <!-- ===== Right Wheel ===== -->
+  <link name="Right_Wheel">
+    <inertial>
+      <origin xyz="0.00091 0.01535 0.07450" rpy="0 0 0"/>
+      <mass value="0.03770"/>
+      <inertia ixx="0.000233" ixz="0.000002560" iyy="0.000236407" iyz="0.000043120" ixy="0.000000528" izz="0.000024435"/>
+    </inertial>
+    <collision>
+      <geometry>
+        <cylinder radius="0.0316" length="0.037"/>
+      </geometry>
+      <origin rpy="1.5708 0 0" xyz="0 0 0"/>
+    </collision>
+    <visual>
+      <geometry>
+        <mesh filename="package://balancing_bot/resource/robot_assets/meshes/WheelZTiny.dae"/>
+      </geometry>
+      <origin rpy="0 0 0" xyz="0 0 0"/>
+    </visual>
+  </link>
+
+  <joint name="Right_wheel_Joint" type="continuous">
+    <parent link="Chassis"/>
+    <child link="Right_Wheel"/>
+    <origin xyz="0 0.0875 0" rpy="0 0 0.0"/>
+    <limit effort="100" velocity="30"/>
+    <axis xyz="0 1 0"/>
+  </joint>
+
+  <!-- ===== Left Wheel ===== -->
+  <link name="Left_Wheel">
+    <inertial>
+      <origin xyz="0.00091 0.01535 0.07450" rpy="0 0 0"/>
+      <mass value="0.03770"/>
+      <inertia ixx="0.000233" ixz="0.000002560" iyy="0.000236407" iyz="0.000043120" ixy="0.000000528" izz="0.000024435"/>
+    </inertial>
+    <collision>
+      <geometry>
+        <cylinder radius="0.0316" length="0.037"/>
+      </geometry>
+      <origin rpy="1.5708 0 0" xyz="0 0 0"/>
+    </collision>
+    <visual>
+      <geometry>
+        <mesh filename="package://balancing_bot/resource/robot_assets/meshes/WheelZTiny.dae"/>
+      </geometry>
+      <origin rpy="0 0 0" xyz="0 0 0"/>
+    </visual>
+  </link>
+
+  <joint name="Left_wheel_Joint" type="continuous">
+    <parent link="Chassis"/>
+    <child link="Left_Wheel"/>
+    <origin xyz="0 -0.0875 0" rpy="0 0 0.0"/>
+    <limit effort="100" velocity="30"/>
+    <axis xyz="0 1 0"/>
+  </joint>
+
+  <!-- ===== Sensors ===== -->
+  <link name="imu_link"/>
+  <joint name="imu_joint" type="fixed">
+    <parent link="Chassis"/>
+    <child link="imu_link"/>
+    <origin xyz="0 0 0.05"/>
+  </joint>
+
+  <link name="camera"/>
+  <joint name="camera_joint" type="fixed">
+    <parent link="Chassis"/>
+    <child link="camera"/>
+    <origin xyz="0.04 0 0.10"/>
+  </joint>
+
+  <link name="lidar"/>
+  <joint name="lidar_joint" type="fixed">
+    <parent link="Chassis"/>
+    <child link="lidar"/>
+    <origin xyz="0 0 0.15"/>
+  </joint>
+
+  <!-- ===== Webots Mapping ===== -->
+  <webots>
+    <plugin type="balancing_bot.controller.BalancerController">
+      <Kp>180.0</Kp>
+      <Ki>8.0</Ki>
+      <Kd>15.0</Kd>
+      <max_velocity>30.0</max_velocity>
+    </plugin>
+    <device reference="imu_link" type="InertialUnit">
+      <ros>
+        <topicName>/balancer/imu</topicName>
+        <alwaysOn>true</alwaysOn>
+      </ros>
+    </device>
+    <device reference="camera" type="Camera">
+      <ros>
+        <topicName>/balancer/camera/image_raw</topicName>
+      </ros>
+    </device>
+    <device reference="lidar" type="Lidar">
+      <ros>
+        <topicName>/balancer/scan</topicName>
+        <alwaysOn>true</alwaysOn>
+      </ros>
+    </device>
+  </webots>
+</robot>

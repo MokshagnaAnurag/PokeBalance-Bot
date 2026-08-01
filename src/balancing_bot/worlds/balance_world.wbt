@@ -1,0 +1,177 @@
+#VRML_SIM R2023b utf8
+
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2023b/projects/objects/backgrounds/protos/TexturedBackground.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2023b/projects/objects/backgrounds/protos/TexturedBackgroundLight.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2023b/projects/objects/floors/protos/RectangleArena.proto"
+
+WorldInfo {
+  info [
+    "Standalone Balancing Robot Simulation"
+  ]
+  title "Balancing Bot Workspace"
+  basicTimeStep 16
+  contactProperties [
+    ContactProperties {
+      material1 "wheel"
+      material2 "floor"
+      coulombFriction [
+        1.5
+      ]
+    }
+  ]
+}
+Viewpoint {
+  orientation 0.288 0.122 -0.95 3.86
+  position 1.2 0.7 0.55
+}
+TexturedBackground {
+}
+TexturedBackgroundLight {
+}
+RectangleArena {
+  floorSize 20 20
+  floorTileSize 1 1
+}
+
+Robot {
+  translation 0 0 0.0316
+  name "balancer"
+  controller "<extern>"
+  children [
+    Pose {
+      translation -0.0375 -0.0875 -0.0710
+      children [
+        CadShape {
+          url [
+            "MESH_DIR/Assem_No_wheelTiny.dae"
+          ]
+        }
+      ]
+    }
+    InertialUnit {
+      name "imu_link"
+    }
+    Camera {
+      translation 0.04 0 0.10
+      name "camera"
+      width 640
+      height 480
+    }
+    Lidar {
+      translation 0 0 0.15
+      name "lidar"
+      horizontalResolution 360
+      fieldOfView 6.28
+      maxRange 6.0
+    }
+    HingeJoint {
+      jointParameters HingeJointParameters {
+        axis 0 1 0
+        anchor 0 0.0875 0
+      }
+      device [
+        RotationalMotor {
+          name "Left_wheel_Joint"
+          maxVelocity 30
+          maxTorque 10
+        }
+      ]
+      endPoint Solid {
+        name "Left_Wheel"
+        translation 0 0.0875 0
+        children [
+          Pose {
+            rotation 1 0 0 1.5708
+            children [
+              Shape {
+                appearance PBRAppearance {
+                  baseColor 1 0.1 0.1
+                  roughness 0.2
+                  metalness 0.8
+                }
+                geometry Cylinder {
+                  height 0.026
+                  radius 0.0316
+                }
+              }
+            ]
+          }
+        ]
+        contactMaterial "wheel"
+        boundingObject Pose {
+          rotation 1 0 0 1.5708
+          children [
+            Cylinder {
+              height 0.026
+              radius 0.0316
+            }
+          ]
+        }
+        physics Physics {
+          density -1
+          mass 0.05
+        }
+      }
+    }
+    HingeJoint {
+      jointParameters HingeJointParameters {
+        axis 0 1 0
+        anchor 0 -0.0875 0
+      }
+      device [
+        RotationalMotor {
+          name "Right_wheel_Joint"
+          maxVelocity 30
+          maxTorque 10
+        }
+      ]
+      endPoint Solid {
+        name "Right_Wheel"
+        translation 0 -0.0875 0
+        children [
+          Pose {
+            rotation 1 0 0 1.5708
+            children [
+              Shape {
+                appearance PBRAppearance {
+                  baseColor 0.95 0.8 0
+                  roughness 0.2
+                  metalness 0.8
+                }
+                geometry Cylinder {
+                  height 0.026
+                  radius 0.0316
+                }
+              }
+            ]
+          }
+        ]
+        contactMaterial "wheel"
+        boundingObject Pose {
+          rotation 1 0 0 1.5708
+          children [
+            Cylinder {
+              height 0.026
+              radius 0.0316
+            }
+          ]
+        }
+        physics Physics {
+          density -1
+          mass 0.05
+        }
+      }
+    }
+  ]
+  boundingObject Pose {
+    translation 0 0 0.087
+    children [
+      Box { size 0.075 0.175 0.174 }
+    ]
+  }
+  physics Physics {
+    density -1
+    mass 0.4
+    centerOfMass [ 0 0 0.05 ]
+  }
+}
